@@ -1125,3 +1125,18 @@ footer p {
 @media (max-width: 400px) {
   .product-grid { grid-template-columns: 1fr; }
 }
+
+/* Velike sekcije sa proizvodima se ne smiju sakriti reveal efektom */
+.section-products.reveal {
+  opacity: 1;
+  transform: none;
+}
+
+/* Na uređajima bez hover-a (telefoni) ne koristi hover efekte */
+@media (hover: none) {
+  .product-card:hover { transform: none; }
+  .product-card:hover .product-img { filter: none; }
+  .product-card:hover .product-img img:nth-of-type(2) { opacity: 0; }
+  .product-card:hover .product-img-overlay { opacity: 0; }
+  .product-card:hover .product-img::after { opacity: 0; }
+}
