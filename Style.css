@@ -1126,6 +1126,45 @@ footer p {
   .product-grid { grid-template-columns: 1fr; }
 }
 
+/* Cijene po dimenzijama: cijena lijevo, dimenzija desno (kompaktno) */
+.product-footer.has-rows {
+  display: block;
+  padding-top: 8px;
+}
+
+.price-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 3px 0;
+  border-bottom: 1px dashed var(--border);
+  line-height: 1.3;
+}
+.price-row:last-child { border-bottom: none; }
+
+.row-price {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--charcoal);
+  letter-spacing: -0.2px;
+}
+
+.row-size {
+  font-size: 11px;
+  color: var(--warm-gray);
+  text-align: right;
+}
+
+.product-desc { margin-bottom: 8px; }
+
+/* Veće slike na karticama */
+.product-img { height: 320px; }
+
+@media (max-width: 640px) {
+  .product-img { height: 240px; }
+}
+
 /* Velike sekcije sa proizvodima se ne smiju sakriti reveal efektom */
 .section-products.reveal {
   opacity: 1;

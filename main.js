@@ -29,6 +29,60 @@ document.addEventListener('DOMContentLoaded', () => {
     pageTotal.textContent = count;
   }
 
+     // Cijene i dimenzije: svaki red = dimenzija (desno) + cijena za nju (lijevo)
+  document.querySelectorAll('.product-footer').forEach(footer => {
+    const priceEl = footer.querySelector('.price');
+    const sizesEl = footer.querySelector('.sizes');
+    if (!priceEl || !sizesEl) return;
+
+    const split = txt => txt.split('·').map(s => s.trim()).filter(Boolean);
+
+    const prices = split(priceEl.textContent).filter(p => p.replace('€', '').trim() !== '');
+    const sizes  = split(sizesEl.textContent);
+
+    // Ništa za slaganje u redove: ostavi karticu kakva je
+    if (!sizes.length) return;
+
+    if (prices.length && prices.length !== sizes.length) {
+      console.warn('Broj cijena i dimenzija se ne poklapa:', footer.closest('.product-card'));
+    }
+
+    const formatPrice = p => /^[\d.,\s]+€?$/.test(p) ? p.replace('€', '').trim() + ' €' : p;
+
+    const formatSize = s => {
+      // samo prave dimenzije (200x290, fi 160, 80x150 cm) se formatiraju
+      if (/^\d+\s*x\s*\d+(\s*cm)?$/i.test(s)) {
+        return s.replace(/\s*cm$/i, '').replace(/\s*x\s*/i, ' × ') + ' cm';
+      }
+      if (/^fi\s*\d+(\s*cm)?$/i.test(s)) {
+        return s.replace(/^fi\s*/i, 'Ø ').replace(/\s*cm$/i, '') + ' cm';
+      }
+      return s;
+    };
+
+    const table = document.createElement('div');
+    table.className = 'price-table';
+
+    sizes.forEach((size, i) => {
+      const row = document.createElement('div');
+      row.className = 'price-row';
+
+      const price = document.createElement('span');
+      price.className = 'row-price';
+      price.textContent = prices[i] ? formatPrice(prices[i]) : 'Na upit';
+
+      const dim = document.createElement('span');
+      dim.className = 'row-size';
+      dim.textContent = formatSize(size);
+
+      row.append(price, dim);
+      table.append(row);
+    });
+
+    footer.replaceChildren(table);
+    footer.classList.add('has-rows');
+  });
+
   // Category filter — only present on katalog.html (the combined "sve kategorije" view).
   // Cards are queried fresh on every click, so this works even if the cards
   // were added dynamically (after katalog-loader.js fetches them in).
