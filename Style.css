@@ -1126,34 +1126,45 @@ footer p {
   .product-grid { grid-template-columns: 1fr; }
 }
 
-/* Cijene po dimenzijama: cijena lijevo, dimenzija desno (kompaktno) */
-.product-footer.has-rows {
+/* Dimenzije kao padajući meni */
+.product-footer.has-picker {
   display: block;
-  padding-top: 8px;
+  padding-top: 10px;
 }
 
-.price-row {
+.size-picker {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 3px 0;
-  border-bottom: 1px dashed var(--border);
-  line-height: 1.3;
-}
-.price-row:last-child { border-bottom: none; }
-
-.row-price {
+  align-items: center;
+  gap: 8px;
   font-size: 13px;
-  font-weight: 700;
+}
+
+.size-label { color: var(--cool-gray); }
+
+.size-select {
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--charcoal);
+  background: var(--snow);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.size-select:focus { outline: 1.5px solid var(--rust); }
+
+.size-only { color: var(--charcoal); }
+
+.size-price {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 800;
   color: var(--charcoal);
   letter-spacing: -0.2px;
 }
 
-.row-size {
-  font-size: 11px;
-  color: var(--warm-gray);
-  text-align: right;
+@media (max-width: 640px) {
+  .size-select { font-size: 16px; } /* sprječava automatski zoom na iPhone-u */
 }
 
 .product-desc { margin-bottom: 8px; }

@@ -29,28 +29,27 @@ document.addEventListener('DOMContentLoaded', () => {
     pageTotal.textContent = count;
   }
 
-     // Cijene i dimenzije: svaki red = dimenzija (desno) + cijena za nju (lijevo)
+    // Dimenzije kao padajući meni; cijena ispod se mijenja sa izabranom dimenzijom
   document.querySelectorAll('.product-footer').forEach(footer => {
     const priceEl = footer.querySelector('.price');
     const sizesEl = footer.querySelector('.sizes');
-    if (!priceEl || !sizesEl) return;
+    if (!sizesEl) return;
 
     const split = txt => txt.split('·').map(s => s.trim()).filter(Boolean);
-
-    const prices = split(priceEl.textContent).filter(p => p.replace('€', '').trim() !== '');
-    const sizes  = split(sizesEl.textContent);
-
-    // Ništa za slaganje u redove: ostavi karticu kakva je
+    const sizes = split(sizesEl.textContent);
     if (!sizes.length) return;
 
+    const prices = priceEl
+      ? split(priceEl.textContent).filter(p => p.replace(/€/g, '').trim() !== '')
+      : [];
+
     if (prices.length && prices.length !== sizes.length) {
-      console.warn('Broj cijena i dimenzija se ne poklapa:', footer.closest('.product-card'));
+      const naziv = footer.closest('.product-card')?.querySelector('h3')?.textContent;
+      console.warn(`Ne poklapa se: "${naziv}" – ${prices.length} cijena, ${sizes.length} dimenzija`);
     }
 
     const formatPrice = p => /^[\d.,\s]+€?$/.test(p) ? p.replace('€', '').trim() + ' €' : p;
-
     const formatSize = s => {
-      // samo prave dimenzije (200x290, fi 160, 80x150 cm) se formatiraju
       if (/^\d+\s*x\s*\d+(\s*cm)?$/i.test(s)) {
         return s.replace(/\s*cm$/i, '').replace(/\s*x\s*/i, ' × ') + ' cm';
       }
@@ -60,27 +59,48 @@ document.addEventListener('DOMContentLoaded', () => {
       return s;
     };
 
-    const table = document.createElement('div');
-    table.className = 'price-table';
+    const picker = document.createElement('div');
+    picker.className = 'size-picker';
 
-    sizes.forEach((size, i) => {
-      const row = document.createElement('div');
-      row.className = 'price-row';
+    const label = document.createElement('span');
+    label.className = 'size-label';
+    label.textContent = 'Dimenzije:';
+    picker.append(label);
 
-      const price = document.createElement('span');
-      price.className = 'row-price';
-      price.textContent = prices[i] ? formatPrice(prices[i]) : 'Na upit';
+    let select = null;
+    if (sizes.length > 1) {
+      select = document.createElement('select');
+      select.className = 'size-select';
+      select.setAttribute('aria-label', 'Izaberite dimenziju');
+      sizes.forEach((s, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = formatSize(s);
+        select.append(opt);
+      });
+      picker.append(select);
+    } else {
+      const only = document.createElement('span');
+      only.className = 'size-only';
+      only.textContent = formatSize(sizes[0]);
+      picker.append(only);
+    }
 
-      const dim = document.createElement('span');
-      dim.className = 'row-size';
-      dim.textContent = formatSize(size);
+    footer.replaceChildren(picker);
 
-      row.append(price, dim);
-      table.append(row);
-    });
+    if (prices.length) {
+      const priceOut = document.createElement('div');
+      priceOut.className = 'size-price';
+      const update = () => {
+        const i = select ? Number(select.value) : 0;
+        priceOut.textContent = prices[i] ? formatPrice(prices[i]) : 'Na upit';
+      };
+      update();
+      if (select) select.addEventListener('change', update);
+      footer.append(priceOut);
+    }
 
-    footer.replaceChildren(table);
-    footer.classList.add('has-rows');
+    footer.classList.add('has-picker');
   });
 
   // Category filter — only present on katalog.html (the combined "sve kategorije" view).
