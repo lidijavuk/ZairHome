@@ -75,7 +75,9 @@ header {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(255, 255, 255, 0.35);
+  background: rgba(243, 241, 238, 0.92);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border-bottom: 1.5px solid var(--charcoal);
 }
 
@@ -155,6 +157,7 @@ nav a.nav-active {
 ============================== */
 .hero {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr auto;
   padding: 56px 48px 0;
   background: transparent;
@@ -166,6 +169,7 @@ nav a.nav-active {
   position: relative;
   z-index: 2;
   max-width: none;
+  min-width: 0;
   padding-top: 20px;
 }
 
@@ -350,10 +354,12 @@ nav a.nav-active {
 /* ==============================
    SLAJDER KATEGORIJA (unutar hero sekcije)
 ============================== */
-.cat-slider { position: relative; margin-top: 4px; }
+.cat-slider { position: relative; margin-top: 4px; min-width: 0; max-width: 100%; }
 
 .cat-track {
   position: relative;
+  width: 100%;
+  min-width: 0;
   display: flex;
   gap: 20px;
   overflow-x: auto;
