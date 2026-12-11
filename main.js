@@ -20,6 +20,75 @@ document.addEventListener('DOMContentLoaded', () => {
     nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => nav.classList.remove('open')));
   }
 
+
+    // Slajder kategorija
+  const catTrack = document.querySelector('.cat-track');
+  if (catTrack) {
+    const slider = catTrack.closest('.cat-slider');
+    const slides = [...catTrack.querySelectorAll('.cat-slide')];
+    const dotsBox = document.querySelector('.cat-dots');
+    const prev = document.querySelector('.cat-prev');
+    const next = document.querySelector('.cat-next');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let index = 0;
+    let timer = null;
+
+    const dots = slides.map((_, i) => {
+      const d = document.createElement('button');
+      d.className = 'cat-dot';
+      d.type = 'button';
+      d.setAttribute('aria-label', `Kategorija ${i + 1}`);
+      d.addEventListener('click', () => { goTo(i); });
+      dotsBox.append(d);
+      return d;
+    });
+
+    function setActive(i) {
+      index = i;
+      dots.forEach((d, n) => d.classList.toggle('active', n === i));
+    }
+
+    function goTo(i) {
+      const n = slides.length;
+      const target = (i + n) % n;
+      setActive(target);
+      catTrack.scrollTo({ left: slides[target].offsetLeft, behavior: 'smooth' });
+    }
+
+    function currentFromScroll() {
+      const atEnd = catTrack.scrollLeft + catTrack.clientWidth >= catTrack.scrollWidth - 4;
+      if (atEnd) return slides.length - 1;
+      let best = 0, bestDist = Infinity;
+      slides.forEach((s, i) => {
+        const dist = Math.abs(s.offsetLeft - catTrack.scrollLeft);
+        if (dist < bestDist) { bestDist = dist; best = i; }
+      });
+      return best;
+    }
+
+    catTrack.addEventListener('scroll', () => setActive(currentFromScroll()), { passive: true });
+
+    if (prev) prev.addEventListener('click', () => { goTo(index - 1); restart(); });
+    if (next) next.addEventListener('click', () => { goTo(index + 1); restart(); });
+
+    function stop() { clearInterval(timer); }
+    function start() {
+      if (reduceMotion) return;
+      stop();
+      timer = setInterval(() => goTo(index + 1), 5000);
+    }
+    function restart() { stop(); setTimeout(start, 8000); }
+
+    slider.addEventListener('mouseenter', stop);
+    slider.addEventListener('mouseleave', start);
+    slider.addEventListener('touchstart', stop, { passive: true });
+    slider.addEventListener('touchend', () => setTimeout(start, 8000), { passive: true });
+
+    setActive(0);
+    start();
+  }
+
+
   // Auto broj modela u hero-u (tepisi.html / posudje.html / dekoracija.html)
   // — broji trenutne kartice, tako da se ne mora ručno mijenjati "X" svaki
   // put kad se doda/skloni proizvod.
@@ -127,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('error', e => {
     const img = e.target;
     if (img.tagName !== 'IMG') return;
-    const tile = img.closest('.product-img, .category-card-img');
+    const tile = img.closest('.product-img, .category-card-img, .cat-slide-img');
     if (tile) tile.classList.add('img-missing');
   }, true);
 

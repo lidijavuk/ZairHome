@@ -42,6 +42,16 @@ body {
   padding: 0 48px;
 }
 
+/* Tekst vidljiv samo pretraživačima i čitačima ekrana */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* ==============================
    SCROLL REVEAL
 ============================== */
@@ -51,6 +61,12 @@ body {
   transition: opacity 0.55s ease, transform 0.55s ease;
 }
 .reveal.visible { opacity: 1; transform: none; }
+
+/* Velike sekcije sa proizvodima se ne smiju sakriti reveal efektom (telefoni) */
+.section-products.reveal {
+  opacity: 1;
+  transform: none;
+}
 
 /* ==============================
    HEADER — two-row stacked layout
@@ -135,13 +151,12 @@ nav a.nav-active {
 }
 
 /* ==============================
-   HERO — left-heavy, ruled lines
+   HERO — slajder kategorija + traka sa podacima
 ============================== */
 .hero {
-  min-height: 86vh;
   display: grid;
   grid-template-rows: 1fr auto;
-  padding: 72px 48px 0;
+  padding: 56px 48px 0;
   background: transparent;
   position: relative;
   overflow: hidden;
@@ -150,7 +165,7 @@ nav a.nav-active {
 .hero-content {
   position: relative;
   z-index: 2;
-  max-width: 640px;
+  max-width: none;
   padding-top: 20px;
 }
 
@@ -174,6 +189,7 @@ nav a.nav-active {
   opacity: 0.5;
 }
 
+/* Naslov i podnaslov (trenutno u komentaru u index.html, stil ostaje za slučaj vraćanja) */
 .hero h1 {
   font-family: var(--sans);
   font-size: clamp(40px, 6vw, 86px);
@@ -241,7 +257,7 @@ nav a.nav-active {
   border-color: var(--charcoal);
 }
 
-/* Decorative right element */
+/* Decorative right element (trenutno se ne koristi) */
 .hero-pattern {
   position: absolute;
   right: 48px;
@@ -260,7 +276,7 @@ nav a.nav-active {
   color: var(--rust);
 }
 
-/* Logo frame — sits directly over the decorative grid pattern, logo fills it edge-to-edge */
+/* Logo frame (trenutno se ne koristi) */
 .hero-logo-frame {
   position: absolute;
   top: 50%;
@@ -281,7 +297,6 @@ nav a.nav-active {
   display: block;
 }
 
-/* Shown automatically until images/logo.png is added */
 .hero-logo-frame.img-missing img { display: none; }
 .hero-logo-frame.img-missing::before {
   content: 'ZH';
@@ -297,12 +312,12 @@ nav a.nav-active {
   color: var(--charcoal);
 }
 
-/* Stats as a ruled bottom strip */
+/* Stats as a ruled bottom strip (dva podatka) */
 .hero-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   border-top: 1.5px solid var(--charcoal);
-  margin-top: 56px;
+  margin-top: 40px;
   position: relative;
   z-index: 2;
 }
@@ -331,6 +346,143 @@ nav a.nav-active {
   letter-spacing: 0.5px;
   font-weight: 500;
 }
+
+/* ==============================
+   SLAJDER KATEGORIJA (unutar hero sekcije)
+============================== */
+.cat-slider { position: relative; margin-top: 4px; }
+
+.cat-track {
+  position: relative;
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.cat-track::-webkit-scrollbar { display: none; }
+
+.cat-slide {
+  flex: 0 0 72%;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 2px 8px rgba(44, 36, 32, 0.06);
+}
+
+.cat-slide-img {
+  height: 440px;
+  position: relative;
+  overflow: hidden;
+  background: var(--stone);
+}
+.cat-slide-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+.cat-slide:hover .cat-slide-img img { transform: scale(1.03); }
+
+.cat-slide-img.img-missing img { display: none; }
+.cat-slide-img.img-missing::before {
+  content: 'Dodaj fotografiju';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--cool-gray);
+}
+
+.cat-slide-body {
+  padding: 22px 26px 26px;
+  background: var(--mist);
+}
+.cat-slide-body h2 {
+  font-family: var(--sans);
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 800;
+  letter-spacing: -0.8px;
+  color: var(--charcoal);
+  margin-bottom: 6px;
+}
+.cat-slide-body p {
+  font-size: 14px;
+  color: var(--warm-gray);
+  line-height: 1.6;
+  margin-bottom: 18px;
+  max-width: 560px;
+}
+.cat-slide-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 20px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--charcoal);
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.cat-slide:hover .cat-slide-btn {
+  background: var(--charcoal);
+  border-color: var(--charcoal);
+  color: var(--white);
+}
+
+.cat-arrow {
+  position: absolute;
+  top: 220px;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--charcoal);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(44, 36, 32, 0.2);
+  transition: background 0.2s, color 0.2s;
+}
+.cat-arrow:hover { background: var(--charcoal); color: var(--white); }
+.cat-prev { left: 16px; }
+.cat-next { right: 16px; }
+
+.cat-dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 18px 0 28px;
+}
+.cat-dot {
+  width: 10px;
+  height: 10px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--dusk);
+  cursor: pointer;
+  transition: width 0.25s, background 0.25s;
+}
+.cat-dot.active { width: 34px; background: var(--rust); }
 
 /* ==============================
    LABELS
@@ -544,7 +696,7 @@ nav a.nav-active {
 .category-card:hover .category-card-link { gap: 10px; }
 
 /* ==============================
-   PAGE HERO (tepisi / posudje / dekoracija)
+   PAGE HERO (tepisi / dekoracija / ...)
 ============================== */
 .page-hero {
   padding: 64px 0 48px;
@@ -639,7 +791,7 @@ nav a.nav-active {
 .product-card:hover .product-info { background: var(--snow); }
 
 .product-img {
-  height: 230px;
+  height: 320px;
   position: relative;
   overflow: hidden;
   background: var(--mist);
@@ -686,7 +838,8 @@ nav a.nav-active {
 .product-img::after {
   content: '⊕';
   position: absolute;
-  top: 50%; left: 50%;
+  top: 50%;
+  left: 50%;
   transform: translate(-50%, -50%) scale(0.7);
   font-size: 26px;
   color: #fff;
@@ -748,7 +901,7 @@ nav a.nav-active {
 .product-desc {
   font-size: 12px;
   color: var(--cool-gray);
-  margin-bottom: 14px;
+  margin-bottom: 8px;
   line-height: 1.5;
 }
 
@@ -782,6 +935,43 @@ nav a.nav-active {
   background: var(--rust-pale);
   color: var(--rust);
   border: 1px solid var(--rust-soft);
+}
+
+/* Dimenzije kao padajući meni (kreira ga main.js) */
+.product-footer.has-picker {
+  display: block;
+  padding-top: 10px;
+}
+
+.size-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.size-label { color: var(--cool-gray); }
+
+.size-select {
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--charcoal);
+  background: var(--snow);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.size-select:focus { outline: 1.5px solid var(--rust); }
+
+.size-only { color: var(--charcoal); }
+
+.size-price {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--charcoal);
+  letter-spacing: -0.2px;
 }
 
 .catalog-note {
@@ -1025,7 +1215,8 @@ footer p {
 
 .lb-close {
   position: absolute;
-  top: 24px; right: 30px;
+  top: 24px;
+  right: 30px;
   font-size: 28px;
   color: #fff;
   cursor: pointer;
@@ -1046,7 +1237,8 @@ footer p {
   cursor: pointer;
   background: rgba(255,255,255,0.12);
   border: none;
-  width: 46px; height: 46px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -1074,7 +1266,7 @@ footer p {
 @media (max-width: 900px) {
   .container { padding: 0 28px; }
   .header-top, .header-bottom { padding-left: 28px; padding-right: 28px; }
-  .hero { padding: 60px 28px 0; }
+  .hero { padding: 48px 28px 0; }
   .hero-pattern { display: none; }
   .about-grid { grid-template-columns: 1fr; gap: 40px; }
   .category-grid { grid-template-columns: 1fr; }
@@ -1094,7 +1286,8 @@ footer p {
     display: none;
     position: absolute;
     top: 100%;
-    left: 0; right: 0;
+    left: 0;
+    right: 0;
     background: var(--white);
     border-bottom: 1.5px solid var(--charcoal);
     padding: 12px 18px 16px;
@@ -1104,11 +1297,16 @@ footer p {
   nav a { margin: 8px 0; font-size: 14px; border-bottom: none; }
   .nav-toggle { display: block; }
 
-  .hero { padding: 48px 18px 0; }
-  .hero-stats { grid-template-columns: 1fr 1fr; }
-  .stat:last-child { grid-column: span 2; border-top: 1px solid var(--border); padding-top: 16px; }
-  .stat:not(:first-child) { padding-left: 0; }
+  .hero { padding: 40px 18px 0; }
+  .hero-stats { margin-top: 28px; }
   .stat { padding-right: 0; border-right: none; }
+  .stat:not(:first-child) { padding-left: 20px; }
+
+  .cat-slide { flex-basis: 88%; }
+  .cat-slide-img { height: 260px; }
+  .cat-slide-body { padding: 18px 18px 20px; }
+  .cat-arrow { display: none; }
+  .cat-dots { margin: 14px 0 22px; }
 
   .section-about, .section-catalog,
   .section-location, .section-contact,
@@ -1117,6 +1315,8 @@ footer p {
   .page-cta { padding: 40px 0; }
 
   .product-grid, .category-grid { grid-template-columns: 1fr 1fr; }
+  .product-img { height: 240px; }
+  .size-select { font-size: 16px; } /* sprječava automatski zoom na iPhone-u */
   footer { padding: 22px 18px; }
   .lb-prev { left: 8px; }
   .lb-next { right: 8px; }
@@ -1124,62 +1324,6 @@ footer p {
 
 @media (max-width: 400px) {
   .product-grid { grid-template-columns: 1fr; }
-}
-
-/* Dimenzije kao padajući meni */
-.product-footer.has-picker {
-  display: block;
-  padding-top: 10px;
-}
-
-.size-picker {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-}
-
-.size-label { color: var(--cool-gray); }
-
-.size-select {
-  font-family: inherit;
-  font-size: 13px;
-  color: var(--charcoal);
-  background: var(--snow);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 4px 8px;
-  cursor: pointer;
-}
-.size-select:focus { outline: 1.5px solid var(--rust); }
-
-.size-only { color: var(--charcoal); }
-
-.size-price {
-  margin-top: 8px;
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--charcoal);
-  letter-spacing: -0.2px;
-}
-
-@media (max-width: 640px) {
-  .size-select { font-size: 16px; } /* sprječava automatski zoom na iPhone-u */
-}
-
-.product-desc { margin-bottom: 8px; }
-
-/* Veće slike na karticama */
-.product-img { height: 320px; }
-
-@media (max-width: 640px) {
-  .product-img { height: 240px; }
-}
-
-/* Velike sekcije sa proizvodima se ne smiju sakriti reveal efektom */
-.section-products.reveal {
-  opacity: 1;
-  transform: none;
 }
 
 /* Na uređajima bez hover-a (telefoni) ne koristi hover efekte */
